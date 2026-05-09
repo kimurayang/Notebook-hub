@@ -1,8 +1,8 @@
 # ESAS – Email Summary Automation System (Copilot Hybrid)
 
-> **版本**：v1.1.1 (Production-ready design)
+> **版本**：v2.0 (Power Automate Hybrid design)
 > 
-> **架構**：Outlook → Python Orchestrator → AI (Microsoft 365 Copilot / Azure OpenAI) → Data Processing → Excel
+> **架構**：Outlook → Power Automate (AI Builder) → ESAS_temp.xlsx → Python Orchestrator → 最終 Excel 報表
 
 ---
 
@@ -24,12 +24,11 @@
 
 ## 3. 範圍（Scope）
 ### In-scope
-- Outlook Inbox/指定資料夾的 Email 擷取
-- Conversation-based 去重（優先使用 Outlook `ConversationID`）
-- AI 摘要（支援 Azure OpenAI；可替換成企業內 Copilot 端點）
-- Data processing（Project分類、Priority規則、Status tracking、Due Date抽取/回填）
+- Power Automate: Outlook 抓信與 AI Builder 摘要 (無須 API Key)
+- 暫存 Excel: Power Automate 寫入的標準 Table (需包含 ConversationId)
+- Data processing (Python): 讀取暫存 Excel，執行 Project 分類、狀態追蹤 (SQLite)、以及去重
 - Excel 報表輸出（每日/每週）+ 條件格式（顏色）
-- 排程：由 Windows Task Scheduler 觸發（建議）
+- 排程：Windows Task Scheduler 觸發 Python 腳本讀取同步後的 OneDrive 資料夾
 
 ### Out-of-scope（v1）
 - Teams/Planner/Jira 自動建單（可列 v2）

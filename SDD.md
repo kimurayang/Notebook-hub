@@ -1,58 +1,43 @@
 # SDD – ESAS System Design Document (Copilot Hybrid)
 
-> **版本**：v1.1.1
+> **版本**：v2.0 (Power Automate Hybrid)
 
 ---
 
 ## 1. 架構總覽（Architecture）
 
 ### 1.1 Runtime location
+- **Power Automate（雲端）**：
+  - Outlook 擷取、AI Builder (Run a prompt) 語意理解與結構化摘要、寫入暫存 Excel。
 - **Python Orchestrator（本地）**：
-  - Outlook 擷取、去重、分類、Priority/Status/Due Date 處理、Excel 產出
-- **AI（雲端/企業端點）**：
-  - Azure OpenAI（或企業 Copilot backend）負責語意理解與結構化摘要
+  - 讀取暫存 Excel、去重、狀態追蹤、Excel 產出。
 - **持久化（本地）**：
-  - SQLite（status tracking & 去重 key historical）
+  - SQLite（status tracking & 歷史紀錄）。
 
 ### 1.2 Data Flow
-1. **Fetch Emails** from Outlook
-2. **Deduplicate** by `ConversationID` (preferred)
-3. **AI Analyze** email body → returns strict JSON
-4. **Data Processing**
-   - Project classify
-   - Priority hybrid
-   - Status tracking with SQLite
-   - Normalize Due Date
-5. **Export Excel** with formatting
+1. **Power Automate** fetch emails from Outlook.
+2. **AI Builder** analyzes body → JSON.
+3. Power Automate writes to **ESAS_temp.xlsx** (OneDrive sync).
+4. **Python** reads ESAS_temp.xlsx.
+5. **Data Processing** (Deduplicate by ConversationId, Status tracking with SQLite).
+6. **Export Excel** with formatting.
 
 ---
 
 ## 2. 模組設計（Modules）
 
-### 2.1 config
-- 讀取環境變數（或 .env）
-- 支援：
-  - AZURE_OPENAI_API_KEY
-  - AZURE_OPENAI_ENDPOINT (https://{resource}.openai.azure.com)
-  - AZURE_OPENAI_DEPLOYMENT
-  - AZURE_OPENAI_API_VERSION
+### 2.1 config (已簡化)
+- 不再需要管理 API Key 的 `.env`。
+- 透過 argparse 接收參數 (如 `--input ESAS_temp.xlsx`)。
 
-### 2.2 outlook_client
-- 透過 `win32com.client` 取得 Outlook items
-- 欄位：subject, body, sender, received_time, conversation_id, conversation_topic
+### 2.2 pandas_client
+- 透過 `pandas.read_excel` 讀取 Power Automate 產出的暫存檔。
+- 必備欄位：ConversationId, MessageSubject, Summary, Priority, etc.
 
 ### 2.3 dedupe
 - Key priority:
-  1. conversation_id
-  2. conversation_topic
-  3. normalized_subject + sender (fallback)
-
-### 2.4 ai_client
-- 呼叫 Azure OpenAI Chat Completions REST
-- 使用 `response_format={"type":"json_object"}`（若端點支援）
-- 嚴格 JSON schema
-- Retry/backoff
-- 完整 logging (status code, response body)
+  1. ConversationId
+  2. MessageSubject
 
 ### 2.5 processor
 - **Project classification**：keyword mapping（可配置）

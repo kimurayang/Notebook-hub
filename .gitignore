@@ -1,4 +1,33 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.venv/
+.venv_backup/
+
+# 環境變數（含 API Key，絕對不能上傳）
 .env
+
+# 輸出 / 快取
 out/
+*.xlsx
+processed_emails.json
+
+# 資料庫
+*.db
+*.sqlite
+*.sqlite3
+
+# 前端依賴
+nb_tracker/frontend/node_modules/
+nb_tracker/frontend/dist/
+
+# 後端虛擬環境
+nb_tracker/backend/venv/
+nb_tracker/backend/.venv/
+
+# 系統 / IDE
+.DS_Store
+Thumbs.db
+*.log
